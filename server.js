@@ -1,12 +1,22 @@
 import app from "./app.js";
+import { connectDB } from "./db/sequelize.js";
+import sequelize from "./db/sequelize.js";
 
-console.log("APP:", app);
+const PORT = process.env.PORT || 3000;
 
+async function startServer() {
+  try {
+    await connectDB();
+    
+    await sequelize.sync({ alter: true });
+    
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+}
 
-const PORT = 3000;
-
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
-
-console.log("APP:", app);
+startServer();

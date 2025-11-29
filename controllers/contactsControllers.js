@@ -74,3 +74,24 @@ export async function updateContact(req, res, next) {
     next(error);
   }
 }
+
+// PATCH /api/contacts/:contactId/favorite
+export async function updateStatusContact(req, res, next) {
+  try {
+    const { contactId } = req.params;
+    const { favorite } = req.body;
+    
+    const contact = await contactsService.updateStatusContact(
+      contactId,
+      favorite
+    );
+    
+    if (!contact) {
+      throw HttpError(404, "Not found");
+    }
+    
+    res.status(200).json(contact);
+  } catch (error) {
+    next(error);
+  }
+}
