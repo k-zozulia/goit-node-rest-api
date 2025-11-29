@@ -1,0 +1,38 @@
+[
+  {
+    "id": "n3SxFytH7jBShjGFdX_6Y",
+    "name": "Apple",
+    "email": "apple@example.com",
+    "phone": "111-11-11"
+  },
+  {
+    "id": "mnOEALPMIfHgB7YgrnlUP",
+    "name": "Banana",
+    "email": "banana@example.com",
+    "phone": "222-22-22"
+  },
+  {
+    "id": "iIWBJbPJ76pvdsZiSdsmS",
+    "name": "Orange",
+    "email": "orange@example.com",
+    "phone": "333-33-33"
+  },
+  {
+    "id": "L0YcdStmeAFXpGYTlV-j_",
+    "name": "Kiwi",
+    "email": "kiwi@example.com",
+    "phone": "444-44-44"
+  },
+  {
+    "id": "6irB--0kDPRbN8hx6iJTe",
+    "name": "Pineapple",
+    "email": "pineapple@example.com",
+    "phone": "666-66-66"
+  },
+  {
+    "id": "pcARDi6Eqtm1l__RuqjyH",
+    "name": "Lemon",
+    "email": "lemon@example.com",
+    "phone": "234-56-78"
+  }
+]
