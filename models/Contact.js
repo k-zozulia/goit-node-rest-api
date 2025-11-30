@@ -1,5 +1,6 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../db/sequelize.js";
+import User from "./User.js";
 
 const Contact = sequelize.define(
   "contact",
@@ -16,7 +17,6 @@ const Contact = sequelize.define(
     email: {
       type: DataTypes.STRING,
       allowNull: false,
-      unique: true,
       validate: {
         isEmail: true,
       },
@@ -29,11 +29,22 @@ const Contact = sequelize.define(
       type: DataTypes.BOOLEAN,
       defaultValue: false,
     },
+    owner: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: User,
+        key: "id",
+      },
+    },
   },
   {
     tableName: "contacts",
     timestamps: true,
   }
 );
+
+User.hasMany(Contact, { foreignKey: "owner", onDelete: "CASCADE" });
+Contact.belongsTo(User, { foreignKey: "owner" });
 
 export default Contact;

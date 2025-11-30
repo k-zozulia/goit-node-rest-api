@@ -4,8 +4,16 @@ import HttpError from "../helpers/HttpError.js";
 // GET /api/contacts
 export async function getAllContacts(req, res, next) {
   try {
-    const contacts = await contactsService.listContacts();
-    res.status(200).json(contacts);
+    const userId = req.user.id;
+    const { page, limit, favorite } = req.query;
+    
+    const result = await contactsService.listContacts(userId, {
+      page,
+      limit,
+      favorite,
+    });
+    
+    res.status(200).json(result);
   } catch (error) {
     next(error);
   }
@@ -15,12 +23,14 @@ export async function getAllContacts(req, res, next) {
 export async function getOneContact(req, res, next) {
   try {
     const { id } = req.params;
-    const contact = await contactsService.getContactById(id);
+    const userId = req.user.id;
     
+    const contact = await contactsService.getContactById(id, userId);
+
     if (!contact) {
       throw HttpError(404, "Not found");
     }
-    
+
     res.status(200).json(contact);
   } catch (error) {
     next(error);
@@ -31,12 +41,14 @@ export async function getOneContact(req, res, next) {
 export async function deleteContact(req, res, next) {
   try {
     const { id } = req.params;
-    const contact = await contactsService.removeContact(id);
+    const userId = req.user.id;
     
+    const contact = await contactsService.removeContact(id, userId);
+
     if (!contact) {
       throw HttpError(404, "Not found");
     }
-    
+
     res.status(200).json(contact);
   } catch (error) {
     next(error);
@@ -46,7 +58,9 @@ export async function deleteContact(req, res, next) {
 // POST /api/contacts
 export async function createContact(req, res, next) {
   try {
-    const contact = await contactsService.addContact(req.body);
+    const userId = req.user.id;
+    const contact = await contactsService.addContact(req.body, userId);
+    
     res.status(201).json(contact);
   } catch (error) {
     next(error);
@@ -57,18 +71,19 @@ export async function createContact(req, res, next) {
 export async function updateContact(req, res, next) {
   try {
     const { id } = req.params;
+    const userId = req.user.id;
     const body = req.body;
-    
+
     if (Object.keys(body).length === 0) {
       throw HttpError(400, "Body must have at least one field");
     }
-    
-    const contact = await contactsService.updateContact(id, body);
-    
+
+    const contact = await contactsService.updateContact(id, body, userId);
+
     if (!contact) {
       throw HttpError(404, "Not found");
     }
-    
+
     res.status(200).json(contact);
   } catch (error) {
     next(error);
@@ -79,17 +94,19 @@ export async function updateContact(req, res, next) {
 export async function updateStatusContact(req, res, next) {
   try {
     const { contactId } = req.params;
+    const userId = req.user.id;
     const { favorite } = req.body;
-    
+
     const contact = await contactsService.updateStatusContact(
       contactId,
-      favorite
+      favorite,
+      userId
     );
-    
+
     if (!contact) {
       throw HttpError(404, "Not found");
     }
-    
+
     res.status(200).json(contact);
   } catch (error) {
     next(error);
