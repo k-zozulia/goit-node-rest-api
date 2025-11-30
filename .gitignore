@@ -1,3 +1,9 @@
+node_modules/
+.env
+temp/
+public/avatars/*
+!public/avatars/.gitkeep
+
 # Logs
 logs
 *.log

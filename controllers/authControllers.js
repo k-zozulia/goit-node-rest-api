@@ -49,11 +49,12 @@ export async function logout(req, res, next) {
 // GET /api/auth/current
 export async function getCurrentUser(req, res, next) {
   try {
-    const { email, subscription } = req.user;
+    const { email, subscription, avatarURL } = req.user;
 
     res.status(200).json({
       email,
       subscription,
+      avatarURL,
     });
   } catch (error) {
     next(error);
@@ -68,6 +69,25 @@ export async function updateSubscription(req, res, next) {
       req.user.id,
       subscription
     );
+
+    if (result.error) {
+      throw HttpError(result.status, result.error);
+    }
+
+    res.status(200).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+// PATCH /api/auth/avatars
+export async function updateAvatar(req, res, next) {
+  try {
+    if (!req.file) {
+      throw HttpError(400, "File is required");
+    }
+
+    const result = await authService.updateAvatar(req.user.id, req.file);
 
     if (result.error) {
       throw HttpError(result.status, result.error);
