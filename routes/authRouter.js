@@ -1,7 +1,11 @@
 import express from "express";
 import * as authController from "../controllers/authControllers.js";
 import validateBody from "../helpers/validateBody.js";
-import { authSchema, updateSubscriptionSchema } from "../schemas/authSchemas.js";
+import {
+  authSchema,
+  resendVerificationSchema,
+  updateSubscriptionSchema,
+} from "../schemas/authSchemas.js";
 import authenticate from "../middlewares/authenticate.js";
 import upload from "../middlewares/upload.js";
 
@@ -14,6 +18,14 @@ authRouter.post(
 );
 
 authRouter.post("/login", validateBody(authSchema), authController.login);
+
+authRouter.get("/verify/:verificationToken", authController.verifyEmail);
+
+authRouter.post(
+  "/verify",
+  validateBody(resendVerificationSchema),
+  authController.resendVerificationEmail
+);
 
 authRouter.post("/logout", authenticate, authController.logout);
 

@@ -3,7 +3,9 @@ import jwt from "jsonwebtoken";
 import gravatar from "gravatar";
 import fs from "fs/promises";
 import path from "path";
+import { v4 as uuidv4 } from "uuid";
 import User from "../models/User.js";
+import { sendVerificationEmail } from "../helpers/sendEmail.js";
 
 const { JWT_SECRET } = process.env;
 
@@ -18,11 +20,20 @@ export async function registerUser({ email, password }) {
 
   const avatarURL = gravatar.url(email, { s: "250", d: "retro" }, true);
 
+  const verificationToken = uuidv4();
+
   const user = await User.create({
     email,
     password: hashedPassword,
     avatarURL,
+    verificationToken,
   });
+
+  try {
+    await sendVerificationEmail(email, verificationToken);
+  } catch (error) {
+    console.error("Failed to send verification email:", error);
+  }
 
   return {
     user: {
@@ -38,6 +49,10 @@ export async function loginUser({ email, password }) {
 
   if (!user) {
     return { error: "Email or password is wrong", status: 401 };
+  }
+
+  if (!user.verify) {
+    return { error: "Email not verified", status: 401 };
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -59,6 +74,41 @@ export async function loginUser({ email, password }) {
       avatarURL: user.avatarURL,
     },
   };
+}
+
+export async function verifyEmail(verificationToken) {
+  const user = await User.findOne({ where: { verificationToken } });
+
+  if (!user) {
+    return { error: "User not found", status: 404 };
+  }
+
+  user.verify = true;
+  user.verificationToken = null;
+  await user.save();
+
+  return { message: "Verification successful" };
+}
+
+export async function resendVerificationEmail(email) {
+  const user = await User.findOne({ where: { email } });
+
+  if (!user) {
+    return { error: "User not found", status: 404 };
+  }
+
+  if (user.verify) {
+    return { error: "Verification has already been passed", status: 400 };
+  }
+
+  try {
+    await sendVerificationEmail(email, user.verificationToken);
+  } catch (error) {
+    console.error("Failed to resend verification email:", error);
+    return { error: "Failed to send email", status: 500 };
+  }
+
+  return { message: "Verification email sent" };
 }
 
 export async function logoutUser(userId) {
@@ -104,7 +154,6 @@ export async function updateAvatar(userId, file) {
 
   try {
     await fs.rename(tempPath, avatarPath);
-
     const avatarURL = `/avatars/${filename}`;
 
     user.avatarURL = avatarURL;
@@ -112,7 +161,6 @@ export async function updateAvatar(userId, file) {
 
     return { avatarURL };
   } catch (error) {
-
     await fs.unlink(tempPath).catch(() => {});
     throw error;
   }
